@@ -1,0 +1,61 @@
+services:
+
+  python-app:
+
+    build:
+      context: ./python_log_generator
+
+    container_name: python-app
+
+    volumes:
+      - app_logs:/app/logs
+
+
+
+  alloy:
+
+    image: grafana/alloy:latest
+
+    container_name: alloy
+
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy
+      - app_logs:/var/log/app
+
+    command:
+      - run
+      - /etc/alloy/config.alloy
+
+    depends_on:
+      - loki
+
+
+
+  loki:
+
+    image: grafana/loki:latest
+
+    container_name: loki
+
+    ports:
+      - "3100:3100"
+
+
+
+  grafana:
+
+    image: grafana/grafana:latest
+
+    container_name: grafana
+
+    ports:
+      - "3000:3000"
+
+    depends_on:
+      - loki
+
+
+
+volumes:
+
+  app_logs:
